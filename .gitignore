@@ -1,0 +1,40 @@
+# Environment variables and secrets
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.sample
+
+# Node / Nuxt
+**/node_modules/
+**/.nuxt/
+**/.output/
+**/dist/
+**/.data/
+
+# PHP / Laravel
+**/vendor/
+**/storage/*.key
+**/storage/logs/
+**/bootstrap/cache/*.php
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Testing and coverage
+**/coverage/
+**/.phpunit.cache/
+
+# Temporary files
+*.tmp
+*.bak
+
+
