@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -28,5 +30,15 @@ class User extends Authenticatable
     public function restaurantProfile(): HasOne
     {
         return $this->hasOne(RestaurantProfile::class);
+    }
+
+    public function hostSites(): HasMany
+    {
+        return $this->hasMany(HostSite::class);
+    }
+
+    public function hostSite(): BelongsTo
+    {
+        return $this->belongsTo(HostSite::class);
     }
 }

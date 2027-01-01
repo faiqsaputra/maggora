@@ -2,7 +2,11 @@
 
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Dashboard\RoleDashboardController;
+use App\Http\Controllers\Host\HostSiteController;
+use App\Http\Controllers\Restaurant\CapacityController;
+use App\Http\Controllers\Restaurant\PlanController;
 use App\Http\Controllers\Restaurant\RestaurantProfileController;
+use App\Http\Controllers\Restaurant\ServiceAreaController;
 use Illuminate\Support\Facades\Route;
 
 // Pemeriksaan API
@@ -17,8 +21,11 @@ Route::get('/health', function () {
 });
 
 // Autentikasi
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/register', [AuthController::class, 'register'])
+    ->middleware('throttle:10,1');
+
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:5,1');
 
 // Pengguna Terautentikasi
 Route::middleware('auth:sanctum')->group(function () {
@@ -26,25 +33,52 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     // Restaurant
-    Route::middleware('user.role:restaurant')->prefix('restaurant')->group(function () {
-        Route::get('/dashboard', [RoleDashboardController::class, 'restaurant']);
+    Route::prefix('restaurant')
+        ->middleware('user.role:restaurant')
+        ->group(function () {
+            // Dashboard
+            Route::get('/dashboard', [RoleDashboardController::class, 'restaurant']);
 
-        Route::get('/profile', [RestaurantProfileController::class, 'show']);
-        Route::put('/profile', [RestaurantProfileController::class, 'update']);
-    });
+            // Profil Usaha
+            Route::get('/profile', [RestaurantProfileController::class, 'show']);
+            Route::put('/profile', [RestaurantProfileController::class, 'update']);
+
+            // Jangkauan Layanan
+            Route::post('/service-area/check', [ServiceAreaController::class, 'check'])
+                ->middleware('throttle:10,1');
+
+            // Kapasitas Host
+            Route::post('/capacity/check', [CapacityController::class, 'check'])
+                ->middleware('throttle:20,1');
+
+            // Katalog Paket
+            Route::get('/plans', [PlanController::class, 'index']);
+        });
 
     // Collector
-    Route::middleware('user.role:collector')->prefix('collector')->group(function () {
-        Route::get('/dashboard', [RoleDashboardController::class, 'collector']);
-    });
+    Route::prefix('collector')
+        ->middleware('user.role:collector')
+        ->group(function () {
+            Route::get('/dashboard', [RoleDashboardController::class, 'collector']);
+        });
 
     // Host
-    Route::middleware('user.role:host')->prefix('host')->group(function () {
-        Route::get('/dashboard', [RoleDashboardController::class, 'host']);
-    });
+    Route::prefix('host')
+        ->middleware('user.role:host')
+        ->group(function () {
+            // Dashboard
+            Route::get('/dashboard', [RoleDashboardController::class, 'host']);
+
+            // Fasilitas Pengolahan
+            Route::get('/site', [HostSiteController::class, 'show']);
+            Route::put('/site', [HostSiteController::class, 'update'])
+                ->middleware('throttle:10,1');
+        });
 
     // Offtaker
-    Route::middleware('user.role:offtaker')->prefix('offtaker')->group(function () {
-        Route::get('/dashboard', [RoleDashboardController::class, 'offtaker']);
-    });
+    Route::prefix('offtaker')
+        ->middleware('user.role:offtaker')
+        ->group(function () {
+            Route::get('/dashboard', [RoleDashboardController::class, 'offtaker']);
+        });
 });
