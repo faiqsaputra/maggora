@@ -1,11 +1,12 @@
+// Pemeriksaan Autentikasi
 export default defineNuxtRouteMiddleware(async () => {
-  // Verifikasi dijalankan di browser agar cookie Sanctum
-  // yang digunakan oleh browser ikut terkirim.
+  // Verifikasi sesi dilakukan di browser
   if (import.meta.server) return
 
   const auth = useAuth()
 
   try {
+    // Verifikasi langsung ke Laravel
     await auth.fetchUser()
   } catch (error: any) {
     const status =
@@ -15,14 +16,14 @@ export default defineNuxtRouteMiddleware(async () => {
 
     auth.clearUser()
 
-    // Session tidak valid
+    // Sesi tidak valid
     if (status === 401 || status === 419) {
       return navigateTo('/login', {
         replace: true
       })
     }
 
-    // Backend tidak dapat dihubungi
+    // Backend tidak tersedia atau respons tidak valid
     throw createError({
       statusCode: 503,
       statusMessage: 'Layanan autentikasi MAGGORA tidak tersedia.'

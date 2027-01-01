@@ -1,27 +1,21 @@
 <script setup lang="ts">
 const api = useApi()
 const csrf = useCsrf()
+const auth = useAuth()
 
-// Data formulir
+// Data Formulir
 const form = reactive({
-    email: '',
-    password: ''
+  email: '',
+  password: ''
 })
 
-const user = ref<{
-    id: number
-    name: string
-    email: string
-    role: string
-} | null>(null)
-
-const auth = useAuth()
+const user = auth.user
 const loading = ref(false)
 const showPassword = ref(false)
 const errorMessage = ref('')
 const noticeMessage = ref('')
 
-// Animasi judul
+// Animasi Judul
 const headline = 'Yang tersisa,\npunya nilai.'
 const displayedHeadline = ref('')
 const typingFinished = ref(false)
@@ -29,77 +23,103 @@ const typingFinished = ref(false)
 let typingTimer: ReturnType<typeof setTimeout> | undefined
 
 const typeHeadline = (index = 0) => {
-    if (index >= headline.length) {
-        typingFinished.value = true
-        return
-    }
+  if (index >= headline.length) {
+    typingFinished.value = true
+    return
+  }
 
-    displayedHeadline.value += headline[index]
+  displayedHeadline.value += headline[index]
 
-    typingTimer = setTimeout(() => {
-        typeHeadline(index + 1)
-    }, 65)
+  typingTimer = setTimeout(() => {
+    typeHeadline(index + 1)
+  }, 65)
 }
 
+let noticeTimer: ReturnType<typeof setTimeout> | undefined
+
 onMounted(() => {
-    typeHeadline()
+  typeHeadline()
+
+  const flash = sessionStorage.getItem('maggora:flash')
+
+  if (!flash) return
+
+  sessionStorage.removeItem('maggora:flash')
+
+  try {
+    const message = JSON.parse(flash)
+
+    noticeMessage.value =
+      message.message || 'Kamu berhasil keluar dari MAGGORA.'
+
+    noticeTimer = setTimeout(() => {
+      noticeMessage.value = ''
+    }, 3500)
+  } catch {
+    noticeMessage.value = 'Kamu berhasil keluar dari MAGGORA.'
+  }
 })
 
 onBeforeUnmount(() => {
-    if (typingTimer) clearTimeout(typingTimer)
+  if (typingTimer) clearTimeout(typingTimer)
+  if (noticeTimer) clearTimeout(noticeTimer)
 })
 
-// Autentikasi
+// Login
 const login = async () => {
-    if (loading.value) return
+  if (loading.value) return
 
-    loading.value = true
-    errorMessage.value = ''
-    noticeMessage.value = ''
+  loading.value = true
+  errorMessage.value = ''
+  noticeMessage.value = ''
 
-    try {
-        const token = await csrf.initialize()
+  try {
+    const token = await csrf.initialize()
 
-        if (!token) {
-            throw new Error('Sesi keamanan tidak dapat disiapkan. Coba lagi.')
-        }
-
-        await auth.fetchUser()
-
-        await navigateTo('/dashboard', {
-            replace: true
-        })
-        await api('/api/user')
-    } catch (error: any) {
-        const errors = error.data?.errors
-
-        errorMessage.value = errors
-            ? Object.values(errors).flat().join(' ')
-            : error.data?.message || error.message || 'Email atau password tidak sesuai.'
-    } finally {
-        loading.value = false
+    if (!token) {
+      throw new Error('Sesi keamanan tidak dapat disiapkan. Coba lagi.')
     }
+
+    await api('/api/login', {
+      method: 'POST',
+      body: form
+    })
+
+    await auth.fetchUser()
+
+    await navigateTo('/dashboard', {
+      replace: true
+    })
+  } catch (error: any) {
+    auth.clearUser()
+
+    const errors = error.data?.errors
+
+    errorMessage.value = errors
+      ? Object.values(errors).flat().join(' ')
+      : error.data?.message || error.message || 'Email atau password tidak sesuai.'
+  } finally {
+    loading.value = false
+  }
 }
 
+// Logout
 const logout = async () => {
-    if (loading.value) return
+  if (loading.value) return
 
-    loading.value = true
-    errorMessage.value = ''
+  loading.value = true
+  errorMessage.value = ''
 
-    try {
-        await api('/api/logout', {
-            method: 'POST'
-        })
+  try {
+    await auth.logout()
 
-        user.value = null
-        form.password = ''
-        noticeMessage.value = 'Kamu berhasil keluar dari MAGGORA.'
-    } catch (error: any) {
-        errorMessage.value = error.data?.message || 'Logout gagal.'
-    } finally {
-        loading.value = false
-    }
+    form.password = ''
+    noticeMessage.value = 'Kamu berhasil keluar dari MAGGORA.'
+  } catch (error: any) {
+    errorMessage.value = error.data?.message || 'Logout gagal.'
+  } finally {
+    loading.value = false
+  }
 }
 </script>
 
