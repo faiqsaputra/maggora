@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 class PlanController extends Controller
 {
-    // Tampilkan Paket yang Tersedia
+    // Tampilkan Katalog Paket
     public function index(
         Request $request,
         PlanAvailabilityService $availability

@@ -7,6 +7,7 @@ use App\Http\Controllers\Restaurant\CapacityController;
 use App\Http\Controllers\Restaurant\PlanController;
 use App\Http\Controllers\Restaurant\RestaurantProfileController;
 use App\Http\Controllers\Restaurant\ServiceAreaController;
+use App\Http\Controllers\Restaurant\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 // Pemeriksaan API
@@ -53,6 +54,15 @@ Route::middleware('auth:sanctum')->group(function () {
 
             // Katalog Paket
             Route::get('/plans', [PlanController::class, 'index']);
+
+            // Langganan
+            Route::get('/subscription', [SubscriptionController::class, 'index']);
+
+            Route::post('/subscription', [SubscriptionController::class, 'store'])
+                ->middleware('throttle:10,1');
+
+            Route::post('/subscription/{subscription}/cancel', [SubscriptionController::class, 'cancel'])
+                ->middleware('throttle:10,1');
         });
 
     // Collector

@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 class CapacityController extends Controller
 {
-    // Periksa Kapasitas untuk Paket Tertentu
+    // Periksa Kelayakan Kapasitas Paket
     public function check(
         Request $request,
         PlanAvailabilityService $availability

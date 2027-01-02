@@ -43,4 +43,9 @@ class HostSite extends Model
             (float) $this->committed_weekly_capacity_kg
         );
     }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
 }
